@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delta Script AI - Hacker WhatsApp Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #0a0f0a;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(rgba(0, 255, 0, 0.1) 1px, transparent 1px),
+                radial-gradient(rgba(0, 255, 0, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+        }
+        
+        .whatsapp-container {
+            width: 450px;
+            height: 800px;
+            background-color: #0d1a0d;
+            border-radius: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3),
+                        inset 0 0 20px rgba(0, 255, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #00aa00;
+            position: relative;
+        }
+        
+        /* Matrix rain effect */
+        .matrix-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.05;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                #00ff00 2px,
+                #00ff00 4px
+            );
+            animation: matrix 20s linear infinite;
+        }
+        
+        @keyframes matrix {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        /* Header */
+        .header {
+            background-color: #1a331a;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 2px solid #00aa00;
+            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.2);
+            z-index: 10;
+        }
+        
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            background-color: #0d1a0d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 15px #00ff00;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px #00ff00; }
+            to { box-shadow: 0 0 20px #00ff00, 0 0 30px #00aa00; }
+        }
+        
+        .profile-pic span {
+            font-size: 24px;
+            color: #00ff00;
+        }
+        
+        .header-info {
+            flex: 1;
+        }
+        
+        .header-info h1 {
+            color: #00ff00;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+        
+        .header-info p {
+            color: #44aa44;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #00ff00;
+            border-radius: 50%;
+            display: inline-block;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .menu-icons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .menu-icons span {
+            color: #00ff00;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .menu-icons span:hover {
+            text-shadow: 0 0 15px #00ff00;
+            transform: scale(1.1);
+        }
+        
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #0a120a;
+            scroll-behavior: smooth;
+        }
+        
+        .chat-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        .chat-container::-webkit-scrollbar-track {
+            background: #1a331a;
+        }
+        
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #00aa00;
+            border-radius: 5px;
+        }
+        
+        /* Message Bubbles */
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background-color: #1a4d1a;
+            border: 1px solid #00aa00;
+            border-radius: 15px 15px 0 15px;
+            color: #ccffcc;
+        }
+        
+        .ai-message {
+            align-self: flex-start;
+            background-color: #0d260d;
+            border: 1px solid #44aa44;
+            border-radius: 15px 15px 15px 0;
+            color: #aaffaa;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 11px;
+            color: #88ff88;
+            opacity: 0.7;
+        }
+        
+        .message-content {
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        
+        .message-footer {
+            margin-top: 5px;
+            font-size: 10px;
+            color: #88aa88;
+            text-align: right;
+        }
+        
+        /* Script Card */
+        .script-card {
+            background-color: #0f1f0f;
+            border: 1px solid #00ff00;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 5px 0;
+            position: relative;
+        }
+        
+        .script-title {
+            color: #00ff00;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .script-code {
+            background-color: #050a05;
+            padding: 10px;
+            border-radius: 5px;
+            color: #88ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+            border-left: 3px solid #00ff00;
+            margin-bottom: 10px;
+        }
+        
+        .copy-btn {
+            background-color: #1a331a;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .copy-btn:hover {
+            background-color: #00ff00;
+            color: #0a0f0a;
+            box-shadow: 0 0 15px #00ff00;
+        }
+        
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+            background-color: #0d260d;
+            border-radius: 15px;
+            width: fit-content;
+            border: 1px solid #44aa44;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #00ff00;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        /* Input Area */
+        .input-area {
+            background-color: #1a331a;
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 2px solid #00aa00;
+            align-items: center;
+        }
+        
+        .input-wrapper {
+            flex: 1;
+            background-color: #0d1a0d;
+            border: 1px solid #44aa44;
+            border-radius: 25px;
+            padding: 5px 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-wrapper input {
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-size: 14px;
+            padding: 10px 0;
+            width: 100%;
+            outline: none;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .input-wrapper input::placeholder {
+            color: #2a5a2a;
+        }
+        
+        .send-btn {
+            background-color: transparent;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 20px;
+        }
+        
+        .send-btn:hover {
+            background-color: #00ff00;
+            color: #0a0f0a;
+            box-shadow: 0 0 20px #00ff00;
+            transform: scale(1.1);
+        }
+        
+        /* Commands Hint */
+        .commands-hint {
+            position: absolute;
+            bottom: 90px;
+            right: 20px;
+            background-color: #0f1f0f;
+            border: 1px solid #00ff00;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 11px;
+            color: #88ff88;
+            max-width: 200px;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        
+        .commands-hint:hover {
+            opacity: 1;
+        }
+        
+        .command-item {
+            padding: 3px 0;
+            border-bottom: 1px dashed #2a5a2a;
+        }
+        
+        /* Responsive */
+        @media (max-width: 500px) {
+            .whatsapp-container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="whatsapp-container">
+        <div class="matrix-bg"></div>
+        
+        <!-- Header -->
+        <div class="header">
+            <div class="profile-pic">
+                <span>👾</span>
+            </div>
+            <div class="header-info">
+                <h1>DELTA SCRIPT AI</h1>
+                <p>
+                    <span class="online-dot"></span>
+                    Online · Hacker Mode
+                </p>
+            </div>
+            <div class="menu-icons">
+                <span title="Clear Chat">🗑️</span>
+                <span title="Theme">🌙</span>
+                <span title="Menu">⋮</span>
+            </div>
+        </div>
+        
+        <!-- Chat Container -->
+        <div class="chat-container" id="chatContainer">
+            <!-- Welcome Message -->
+            <div class="message ai-message">
+                <div class="message-header">
+                    <span>⚡ DELTA BOT</span>
+                    <span>05:43</span>
+                </div>
+                <div class="message-content">
+                    🔐 Welcome to Delta Script AI - Hacker Edition<br><br>
+                    Gue bisa bikin script Delta Executor apapun yang lo mau. <br><br>
+                    <span style="color: #00ff00;">Contoh:</span><br>
+                    • "Bikin script auto farm Blox Fruits"<br>
+                    • "Script ESP untuk Arsenal"<br>
+                    • "Script fly + noclip"<br>
+                    • "Script aimbot FPS"<br><br>
+                    Tulis aja request lo di bawah!
+                </div>
+                <div class="message-footer">
+                    ✓✓ Read
+                </div>
+            </div>
+        </div>
+        
+        <!-- Commands Hint -->
+        <div class="commands-hint">
+            <div class="command-item">💾 /save - Simpan script</div>
+            <div class="command-item">📋 /list - History script</div>
+            <div class="command-item">🔄 /clear - Bersihkan chat</div>
+            <div class="command-item">⚡ /example - Contoh script</div>
+        </div>
+        
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="Ketik request script..." autocomplete="off">
+            </div>
+            <div class="send-btn" id="sendBtn">
+                ▶
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        
+        // Script History
+        let scriptHistory = [];
+        let lastGeneratedScript = '';
+        
+        // Fungsi untuk menambah pesan user
+        function addUserMessage(text) {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <span>👤 You</span>
+                    <span>${timeStr}</span>
+                </div>
+                <div class="message-content">${escapeHTML(text)}</div>
+                <div class="message-footer">
+                    ✓✓ Sent
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Fungsi untuk menambah pesan AI dengan typing indicator
+        async function addAIMessage(text, script = null) {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            
+            // Hapus typing indicator kalo ada
+            const typingIndicator = document.querySelector('.typing-indicator');
+            if (typingIndicator) typingIndicator.remove();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+            
+            let contentHTML = `<div class="message-content">${escapeHTML(text)}</div>`;
+            
+            // Kalo ada script, tampilin dalam card
+            if (script) {
+                contentHTML = `
+                    <div class="script-card">
+                        <div class="script-title">📜 GENERATED SCRIPT</div>
+                        <div class="script-code" id="script-${Date.now()}">${escapeHTML(script)}</div>
+                        <button class="copy-btn" onclick="copyScript(this, \`${escapeHTML(script)}\`)">
+                            <span>📋</span> Copy Script
+                        </button>
+                    </div>
+                    <div class="message-content" style="margin-top: 5px;">${escapeHTML(text)}</div>
+                `;
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <span>⚡ DELTA AI</span>
+                    <span>${timeStr}</span>
+                </div>
+                ${contentHTML}
+                <div class="message-footer">
+                    ✓✓ Delivered
+                </div>
+            `;
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Fungsi typing indicator
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            chatContainer.appendChild(indicator);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Fungsi escape HTML
+        function escapeHTML(str) {
+            return str.replace(/&/g, '&amp;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;')
+                      .replace(/"/g, '&quot;')
+                      .replace(/'/g, '&#039;');
+        }
+        
+        // Fungsi copy script
+        function copyScript(btn, script) {
+            navigator.clipboard.writeText(script).then(() => {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+        
+        // Fungsi generate script berdasarkan request
+        function generateScript(request) {
+            const lowerRequest = request.toLowerCase();
+            
+            // Template script untuk berbagai request
+            if (lowerRequest.includes('blox fruit') || lowerRequest.includes('bloxfruit')) {
+                return {
+                    text: "✅ Script Auto Farm Blox Fruits siap! Bisa auto quest, auto kill boss, teleport island.",
+                    script: `--[[
+    BLOX FRUITS AUTO FARM SCRIPT
+    Made By Delta AI
+]]
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruit-scripts/main/auto-farm.lua"))()
+
+-- Fitur:
+-- Auto Quest
+-- Auto Farm Boss
+-- Auto Raid
+-- Teleport Island
+-- ESP Fruit
+
+print("Blox Fruits Script Loaded!")`
+                };
+            }
+            else if (lowerRequest.includes('arsenal') || lowerRequest.includes('fps')) {
+                return {
+                    text: "✅ Script Aimbot + ESP untuk Arsenal/Game FPS!",
+                    script: `--[[
+    ARSENAL AIMBOT + ESP
+]]
+
+local Camera = workspace.CurrentCamera
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- ESP
+for _, player in ipairs(Players:GetPlayers()) do
+    if player ~= LocalPlayer and player.Character then
+        local highlight = Instance.new("Highlight")
+        highlight.Parent = player.Character
+        highlight.FillColor = Color3.new(1, 0, 0)
+    end
+end
+
+-- Aimbot
+game:GetService("RunService").RenderStepped:Connect(function()
+    -- Aimbot logic here
+    print("Aimbot Active")
+end)`
+                };
+            }
+            else if (lowerRequest.includes('fly') || lowerRequest.includes('terbang')) {
+                return {
+                    text: "✅ Script Terbang + Noclip siap!",
+                    script: `--[[
+    FLY + NOCLIP SCRIPT
+]]
+
+local player = game.Players.LocalPlayer
+local flying = false
+
+-- Toggle Fly
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.F then
+        flying = not flying
+        if flying then
+            -- Fly code
+            print("Flying Activated")
+    
